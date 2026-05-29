@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuyGrief — Правила сервера</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF6A00;
+    --orange-bright: #FF8C00;
+    --orange-glow: #FF6A0055;
+    --orange-dim: #c45200;
+    --white: #FFFFFF;
+    --off-white: #F0EDE8;
+    --cream: #FFF5E6;
+    --dark: #0D0B08;
+    --dark2: #181410;
+    --dark3: #221C14;
+    --dark4: #2E2418;
+    --border: #FF6A0033;
+    --text-muted: #A89070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--off-white);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,106,0,0.03) 40px, rgba(255,106,0,0.03) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,106,0,0.03) 40px, rgba(255,106,0,0.03) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .blob-1 {
+    width: 600px; height: 600px; background: var(--orange);
+    top: -200px; right: -200px;
+    animation: blobFloat1 12s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 400px; height: 400px; background: var(--orange-bright);
+    bottom: -100px; left: -100px;
+    animation: blobFloat2 15s ease-in-out infinite;
+  }
+  @keyframes blobFloat1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-40px, 30px) scale(1.05); }
+    66% { transform: translate(20px, -20px) scale(0.97); }
+  }
+  @keyframes blobFloat2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    40% { transform: translate(30px, -40px) scale(1.08); }
+    70% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* Page load animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 60px 20px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--orange);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 30px var(--orange-glow);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 30px var(--orange-glow); }
+    50% { box-shadow: 0 0 60px rgba(255,106,0,0.6); }
+  }
+
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  h1 span { color: var(--orange); }
+
+  .tagline {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  /* IP Copy */
+  .ip-block {
+    margin: 28px auto 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: border-color 0.35s ease, background 0.35s ease, transform 0.25s ease, box-shadow 0.35s ease;
+    position: relative;
+  }
+  .ip-block:hover {
+    border-color: var(--orange);
+    background: var(--dark4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,106,0,0.15);
+  }
+  .ip-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+  .ip-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--orange);
+    letter-spacing: 1px;
+  }
+  .ip-icon { font-size: 1rem; color: var(--text-muted); }
+  .ip-toast {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--orange);
+    color: white;
+    font-size: 0.78rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .ip-toast.show { opacity: 1; }
+
+  /* Social links */
+  .socials {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideInRight 0.7s 0.4s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .social-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.3rem;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    position: relative;
+  }
+
+  .social-btn.tg { background: #229ED9; color: white; }
+  .social-btn.donate { background: var(--orange); color: white; }
+  .social-btn.web { background: var(--dark3); border: 1px solid var(--border); color: var(--orange); }
+
+  .social-btn:hover { transform: scale(1.15); box-shadow: 0 8px 28px rgba(0,0,0,0.5); }
+
+  .social-tooltip {
+    position: absolute;
+    right: 58px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--off-white);
+    font-size: 0.75rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    transform: translateX(6px);
+    font-family: 'Exo 2', sans-serif;
+  }
+  .social-btn:hover .social-tooltip { opacity: 1; transform: translateX(0); }
+
+  /* Main content */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 100px;
+  }
+
+  /* Accordion section */
+  .section {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(13,11,8,0.7);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease,
+                opacity 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .section.open { border-color: var(--orange); box-shadow: 0 0 24px rgba(255,106,0,0.08); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    gap: 16px;
+    transition: background 0.3s ease;
+  }
+
+  .section-header:hover { background: rgba(255,106,0,0.06); }
+
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .section-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 2px;
+    background: rgba(255,106,0,0.1);
+    border: 1px solid rgba(255,106,0,0.3);
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .section-arrow {
+    color: var(--orange);
+    font-size: 1.2rem;
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    flex-shrink: 0;
+  }
+
+  .section.open .section-arrow { transform: rotate(180deg); }
+
+  .section-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .section.open .section-body { max-height: 2000px; transition: max-height 0.65s cubic-bezier(0.4,0,0.2,1); }
+
+  .section-inner {
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Rules list */
+  .rule {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,106,0,0.08);
+    align-items: flex-start;
+    transition: background 0.25s ease;
+    border-radius: 6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .rule:hover { background: rgba(255,106,0,0.04); }
+  .rule:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .rule-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--orange);
+    min-width: 36px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .rule-content { flex: 1; }
+
+  .rule-text {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--off-white);
+  }
+
+  .rule-punishment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    background: rgba(255,106,0,0.1);
+    border: 1px solid rgba(255,106,0,0.25);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    color: var(--orange-bright);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Agreement special style */
+  .agreement-rule {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,106,0,0.08);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .agreement-rule:last-child { border-bottom: none; }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  footer span { color: var(--orange); }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    header { padding: 40px 16px 30px; }
+    .section-header { padding: 16px 16px; }
+    .section-inner { padding: 0 16px 20px; }
+    .socials { bottom: 16px; right: 16px; }
+    .social-btn { width: 42px; height: 42px; font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- Social buttons -->
+<div class="socials">
+  <a href="https://t.me/BuyGrief" target="_blank" class="social-btn tg">
+    <span>✈️</span>
+    <span class="social-tooltip">Telegram канал</span>
+  </a>
+  <a href="#" class="social-btn donate" title="Донат скоро">
+    <span>💎</span>
+    <span class="social-tooltip">Донат (скоро)</span>
+  </a>
+  <a href="#" class="social-btn web" title="Сайт скоро">
+    <span>🌐</span>
+    <span class="social-tooltip">Сайт (скоро)</span>
+  </a>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">⚔️</div>
+    <h1>Buy<span>Grief</span></h1>
+  </div>
+  <p class="tagline">Правила игрового проекта</p>
+
+  <div class="ip-block" onclick="copyIP()">
+    <div>
+      <div class="ip-label">Сервер</div>
+      <div class="ip-text">mc.buygrief.fun</div>
+    </div>
+    <div class="ip-icon">📋</div>
+    <div class="ip-toast" id="toast">Скопировано!</div>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+
+  <!-- Пользовательское соглашение -->
+  <div class="section open" onclick="toggle(this)">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-num">§ 0</span>
+        <span class="section-title">Пользовательское соглашение</span>
+      </div>
+      <span class="section-arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="section-inner">
+        <div class="agreement-rule">
+          <span class="rule-num">1.</span>
+          <span class="rule-text">Заходя на сервер вы подтверждаете, что ознакомлены с правилами сервера.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">2.</span>
+          <span class="rule-text">Донаты не несут принуждающий характер. Оплачивая товар, вы соглашаетесь со всеми правилами сервера.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">3.</span>
+          <span class="rule-text">Деньги после покупки товара не возвращаются!</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">4.</span>
+          <span class="rule-text">Деньги с покупок товаров идут на развитие проекта.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">5.</span>
+          <span class="rule-text">Ответственность за свой аккаунт несёте только вы сами! В случае взлома вашего аккаунта администрация не обязана его восстанавливать.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">6.</span>
+          <span class="rule-text">При попытке обмана администрации вы попадёте в чёрный список.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">7.</span>
+          <span class="rule-text">Администрация не обязана возвращать вам ресурсы!</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">8.</span>
+          <span class="rule-text">У вас должны быть обязательно доказательства, которые нужно скинуть в беседу с жалобами на игроков, если вы хотите забанить или замутить игрока. Без доказательств вам будет выдано наказание.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">9.</span>
+          <span class="rule-text">В случае если вам выдали наказание, вы вправе его обжаловать в течение 3 дней.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">10.</span>
+          <span class="rule-text">Администрация рассматривает ВСЕ жалобы в порядке очереди.</span>
+        </div>
+        <div class="agreement-rule">
+          <span class="rule-num">11.</span>
+          <span class="rule-text">Модератор в случае подозрения в использовании читов имеет право вызвать вас на проверку, используя программы: <strong style="color:var(--orange)">AnyDesk, Everything, Process Hacker 2, ShellBag Analyzer, Jd gui, LastActivityCheck.</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правила общения -->
+  <div class="section" onclick="toggle(this)">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-num">§ 1</span>
+        <span class="section-title">Правила общения в чате</span>
+      </div>
+      <span class="section-arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="section-inner">
+        <div class="rule">
+          <span class="rule-num">1.1</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено спамить / флудить / капсить одинаковыми сообщениями или символами (3 и более сообщений за 2 минуты или 6 и более одинаковых символов в предложении).</div>
+            <div class="rule-punishment">⚠️ Блокировка чата на 15 минут</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.2</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено попрошайничать ресурсы / валюту / привилегии.</div>
+            <div class="rule-punishment">⚠️ Блокировка чата на 15 минут</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.3</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено оскорбительное поведение с использованием мата / оскорблений / межнациональной розни.<br><small style="color:var(--text-muted)">Исключения: ез, нуб, бот, бомж, клоун, глупый, негр, гей</small></div>
+            <div class="rule-punishment">⚠️ Блокировка чата от 30 минут до 1 часа</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.4</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено упоминать чужих родственников в оскорбительном характере.</div>
+            <div class="rule-punishment">⚠️ Блокировка чата на 4 часа</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.5</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено пререкаться с администрацией.</div>
+            <div class="rule-punishment">⚠️ Блокировка чата от 1 до 12 часов (по решению администрации)</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.6</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено оскорблять проект и администрацию. <small style="color:var(--text-muted)">(Адекватная критика разрешена)</small></div>
+            <div class="rule-punishment">⚠️ Блокировка чата на 3 дня</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">1.7</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещена умышленная реклама других проектов / YouTube каналов / Discord серверов / читов и т.д. <small style="color:var(--text-muted)">(Простое упоминание разрешено)</small></div>
+            <div class="rule-punishment">⚠️ Блокировка аккаунта на 7 дней</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правила игры -->
+  <div class="section" onclick="toggle(this)">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-num">§ 2</span>
+        <span class="section-title">Правила игры на сервере</span>
+      </div>
+      <span class="section-arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="section-inner">
+        <div class="rule">
+          <span class="rule-num">2.1</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено использование и хранение читов / модов / программ / ресурспаков, дающих существенное преимущество перед игроками.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.2</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено играть в тиме с игроком, нарушающим правило 2.1.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 7 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.3</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено злоупотреблять командами /ban и /mute: выдавать некорректную причину, выдавать наказание без пруфов, выдавать наказание на больший срок, чем указано в правилах. После выдачи наказания игроку необходимо отправить доказательства в беседу жалоб.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.4</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено использовать любые дюпы и баги с целью получения выгоды. <small style="color:var(--text-muted)">Если обнаружили баг — сообщите администрации и получите награду!</small></div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.5</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено любое вредительство производительности сервера.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.6</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещена любая коммерция / взлом аккаунтов / продажа ресурсов за реальные деньги. <small style="color:var(--text-muted)">(Продажа предметов из магазина BuyGrief за игровую валюту сервера разрешена)</small></div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.7</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено подстрекать игроков на нарушение правил.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.8</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещён зазыв на варп, находящийся менее 30 блоков от трапки / мест для взрыва кристаллов. Из варпа обязательно должен быть нормальный выход.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 7 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.9</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещена постройка нецензурных построек.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 8 часов</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.10</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещено заходить на сервер под нецензурным никнеймом.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта на 14 дней</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">2.11</span>
+          <div class="rule-content">
+            <div class="rule-text">Запрещена попытка обмана администрации с целью получения выгоды.</div>
+            <div class="rule-punishment">🔨 Блокировка аккаунта от 1 дня до навсегда (по решению администрации)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правила для команды -->
+  <div class="section" onclick="toggle(this)">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-num">§ 3</span>
+        <span class="section-title">Правила для команды проекта</span>
+      </div>
+      <span class="section-arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="section-inner">
+        <div class="rule">
+          <span class="rule-num">3.1</span>
+          <div class="rule-content">
+            <div class="rule-text">В команду проекта входят лица с префиксами: <strong style="color:var(--orange)">Модер, Ст. Модер.</strong></div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.2</span>
+          <div class="rule-content">
+            <div class="rule-text">Представители команды проекта обязаны следить за чатом и игрой на сервере, и своевременно выдавать необходимые наказания.</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.3</span>
+          <div class="rule-content">
+            <div class="rule-text">Представитель команды проекта не имеет права злоупотреблять своими правами.</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.4</span>
+          <div class="rule-content">
+            <div class="rule-text">Представитель команды проекта не имеет права нарушать правила сервера.</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.5</span>
+          <div class="rule-content">
+            <div class="rule-text">Представитель команды проекта может провести сделку с обменом на сервере за <strong style="color:var(--orange)">25 000 монеток.</strong></div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.6</span>
+          <div class="rule-content">
+            <div class="rule-text">Представитель команды проекта не обязан отвечать на вопросы игроков.</div>
+          </div>
+        </div>
+        <div class="rule">
+          <span class="rule-num">3.7</span>
+          <div class="rule-content">
+            <div class="rule-text">К администрации относятся игроки с префиксами: <strong style="color:var(--orange)">Мл. Админ, Админ, Owner.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © 2025 <span>BuyGrief</span> — Все права защищены
+</footer>
+
+<script>
+  // Staggered section reveal on load
+  const sections = document.querySelectorAll('.section');
+  sections.forEach((s, i) => {
+    setTimeout(() => s.classList.add('visible'), 120 + i * 100);
+  });
+
+  // Accordion toggle
+  function toggle(el) {
+    const isOpen = el.classList.contains('open');
+    // Close all
+    sections.forEach(s => s.classList.remove('open'));
+    // Open clicked if it was closed
+    if (!isOpen) el.classList.add('open');
+  }
+
+  // Prevent inner content clicks from toggling
+  document.querySelectorAll('.section-body').forEach(body => {
+    body.addEventListener('click', e => e.stopPropagation());
+  });
+
+  function copyIP() {
+    navigator.clipboard.writeText('mc.buygrief.fun').then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
